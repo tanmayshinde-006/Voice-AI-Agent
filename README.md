@@ -38,8 +38,7 @@ python -m app.cli --help
 
 ## Traces
 
-Only mock data is traced. Paste public LangSmith share links here after opening each trace and clicking **Share**:
+Only mock data is traced.
 
-- **Successful run (`case-7`):** `<paste LangSmith share link>`
-- **Failed run (`case-6 --inject-fault crash`):** `<paste LangSmith share link>`
-- **Graceful LLM failure (`case-7 --inject-fault llm`):** `<paste LangSmith share link>`
+- **Successful run (`case-7`):** https://aws.smith.langchain.com/public/7785745d-da90-441f-ae73-781cb0641a91/r/01a2b936-3bab-74e3-851e-a797add2da83?start_time=2026-12-27T20%3A34%3A28.907442Z
+- **Failed run, fault injected on purpose (`case-6 --inject-fault crash`):** https://aws.smith.langchain.com/public/21895d73-4d32-47c8-805c-98afcf50b947/r/01a2b936-88b6-7154-9e83-cf8eeddace9f?start_time=2026-12-27T20%3A34%3A48.63044Z
