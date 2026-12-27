@@ -184,11 +184,16 @@ def build_schedule(
                 )
             else:
                 b_status = row["booking_status"]
-                needs_flag = b_status == "held" or row["visit_status"] in (
-                    "needs_human",
-                    "unconfirmed",
-                )
-                status = f"{b_status} - NEEDS HUMAN" if needs_flag else b_status
+                called_in_run = row["visit_id"] in reasons
+                if not called_in_run and b_status == "held":
+                    status = "held - NOT CALLED"
+                elif called_in_run and (
+                    b_status == "held"
+                    or row["visit_status"] in ("needs_human", "unconfirmed")
+                ):
+                    status = f"{b_status} - NEEDS HUMAN"
+                else:
+                    status = b_status
                 schedule.append(
                     {
                         "technician": tech["name"],

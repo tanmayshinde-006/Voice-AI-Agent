@@ -115,10 +115,23 @@ def test_waitlist_after_case3_release_books_v011_in_s1() -> None:
 
 
 def test_build_schedule_has_12_unique_rows_and_writes_md(tmp_path: Path) -> None:
-    """build_schedule returns 12 unique technician x slot rows with NEEDS HUMAN markers."""
+    """build_schedule marks uncalled held visits NOT CALLED and called flagged visits NEEDS HUMAN."""
+    decision.apply(
+        "r-sched",
+        CaseDecision(
+            visit_id="V001",
+            visit_status="needs_human",
+            booking_action="keep",
+            reason="Sent to human: invalid menu input 3 times.",
+            tasks=[HumanTask(visit_id="V001", reason="wrong_key", priority=3, note="777")],
+        ),
+    )
     rows = decision.build_schedule("r-sched", output_dir=tmp_path)
     assert len(rows) == 12
     keys = {(r["technician"], r["slot"]) for r in rows}
     assert len(keys) == 12
-    assert any("NEEDS HUMAN" in r["status"] for r in rows)
+    by_visit = {r["visit"]: r["status"] for r in rows if r["visit"]}
+    assert by_visit["V001"] == "held - NEEDS HUMAN"
+    assert by_visit["V002"] == "held - NOT CALLED"
+    assert all("NEEDS HUMAN" not in r["status"] for r in rows if r["visit"] != "V001")
     assert (tmp_path / "schedule_r-sched.md").exists()
