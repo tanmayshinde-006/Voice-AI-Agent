@@ -18,6 +18,8 @@ pip install -r requirements.txt
 
 Copy `.env.example` to `.env` and fill in `GROQ_API_KEY` (and optionally `LANGSMITH_API_KEY`).
 
+> Verified Groq model for `export-results` and `run-day`: **`openai/gpt-oss-20b`** (used for `docs/test-results.md` and `docs/db-demo.md`; `openai/gpt-oss-120b` also passed cases 1–8 and `run-day` earlier before hitting its 100 RPD free-tier limit).
+
 ### 3. Start databases
 
 With Docker:

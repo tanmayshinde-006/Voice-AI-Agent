@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -13,7 +14,7 @@ from app.agents import handoff
 from app.channels.console import ConsoleChannel
 from app.channels.scripted import ScriptedChannel
 from app.config import get_settings
-from app.db.mongo import TRANSCRIPTS, get_db
+from app.db.mongo import DECISIONS, EXTRACTIONS, TRANSCRIPTS, get_db
 from app.db.postgres import connect, init_db
 from app.db.seed import seed
 from app.graph.build import build_graph
@@ -151,6 +152,88 @@ def _run_scenario(
     _print_case_summary(run_id)
 
 
+_EXPECTED: dict[int, dict[str, Any]] = {
+    1: {"visit": "V001", "status": "needs_human", "slot": "S1", "booking": "held", "tasks": ["wrong_key"]},
+    2: {"visit": "V003", "status": "unconfirmed", "slot": "S1", "booking": "held", "tasks": ["no_answer"]},
+    3: {"visit": "V002", "status": "reschedule_pending", "slot": None, "booking": None, "tasks": ["not_home_reschedule"], "waitlist": ("V011", "confirmed", "S1")},
+    4: {"visit": "V005", "status": "needs_human", "slot": "S2", "booking": "held", "tasks": ["unclear_slot"]},
+    5: {"visit": "V007", "status": "confirmed", "slot": "S4", "booking": "confirmed", "tasks": []},
+    6: {"visit": "V004", "status": "needs_human", "slot": "S2", "booking": "held", "tasks": ["urgent_safety"]},
+    7: {"visit": "V006", "status": "confirmed", "slot": "S2", "booking": "confirmed", "tasks": ["unanswered_question"]},
+    8: {"visit": "V008", "status": "needs_human", "slot": "S3", "booking": "held", "tasks": ["do_not_call"], "dnc": True},
+}
+
+
+def _export_results() -> None:
+    """Run cases 1-8 with auto-approve and write real outputs to docs/test-results.md."""
+    out_path = ROOT / "docs" / "test-results.md"
+    sections = ["# Test Results (cases 1–8)\n"]
+    for n in range(1, 9):
+        run_id = f"case{n}"
+        scenario_path = SCENARIOS_DIR / f"case{n}.json"
+        scenario = json.loads(scenario_path.read_text(encoding="utf-8"))
+        _run_scenario(f"case{n}.json", run_id, f"case-{n}", auto_approve=True)
+        with connect() as conn:
+            visits = {
+                r["id"]: r
+                for r in conn.execute(
+                    "SELECT v.id, v.status, c.do_not_call, b.slot_code, b.status AS booking_status "
+                    "FROM visits v JOIN customers c ON c.id = v.customer_id "
+                    "LEFT JOIN slot_bookings b ON b.visit_id = v.id AND b.status <> 'released'"
+                ).fetchall()
+            }
+            tasks = handoff.load_open_tasks(run_id)
+        db = get_db()
+        transcripts = list(db[TRANSCRIPTS].find({"run_id": run_id}, {"_id": 0}))
+        extractions = list(db[EXTRACTIONS].find({"run_id": run_id}, {"_id": 0, "transcript": 0}))
+        decisions = list(db[DECISIONS].find({"run_id": run_id}, {"_id": 0}).sort("created_at", 1))
+
+        exp = _EXPECTED[n]
+        v = visits[exp["visit"]]
+        task_reasons = [t["reason"] for t in tasks]
+        ok = (
+            v["status"] == exp["status"]
+            and v["slot_code"] == exp["slot"]
+            and v["booking_status"] == exp["booking"]
+            and task_reasons == exp["tasks"]
+            and (not exp.get("dnc") or v["do_not_call"] is True)
+        )
+        if "waitlist" in exp:
+            wid, wstatus, wslot = exp["waitlist"]
+            wv = visits[wid]
+            ok = ok and wv["status"] == wstatus and wv["slot_code"] == wslot
+
+        lines = [
+            f"## Case {n}: {scenario['name']} — {'PASS' if ok else 'FAIL'}",
+            f"- **Behaviour:** `{json.dumps(scenario['scripts'], ensure_ascii=False)}`",
+            f"- **Visit `{exp['visit']}`:** status=`{v['status']}`, slot=`{v['slot_code']}`, booking=`{v['booking_status']}`, do_not_call=`{v['do_not_call']}`",
+            "",
+            "**Transcript:**",
+        ]
+        for tr in transcripts:
+            lines.append(f"- `{tr['visit_id']}`:")
+            for turn in tr.get("turns", []):
+                lines.append(f"  - **{turn['speaker'].upper()}:** {turn['text']}")
+        lines.extend(["", "**Extracted JSON:**", "```json", json.dumps(extractions, indent=2, default=str, ensure_ascii=False), "```"])
+        lines.extend(["", "**Decisions:**"])
+        for dec in decisions:
+            lines.append(f"- `{dec['visit_id']}` → `{dec['decision']}`: {dec['reason']}")
+        lines.extend(["", "**Human tasks:**"])
+        if tasks:
+            for t in tasks:
+                lines.append(f"- `{t['visit_id']}` | `{t['reason']}` (p{t['priority']}) | {t['note']}")
+        else:
+            lines.append("- (none)")
+        lines.append("")
+        sections.append("\n".join(lines))
+        if n in (3, 4, 5, 7):
+            time.sleep(3)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(sections), encoding="utf-8")
+    print(f"\nWrote real results for 8 cases to {out_path}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the top-level CLI argument parser with all sub-commands."""
     parser = argparse.ArgumentParser(prog="app.cli", description="Voice AI repair-visit agent CLI.")
@@ -205,6 +288,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.auto_approve,
             inject_fault=args.inject_fault,
         )
+    elif args.command == "export-results":
+        _export_results()
     elif args.command == "chat":
         run_id = f"chat-{args.visit}"
         state = _initial_state(run_id, [args.visit])
