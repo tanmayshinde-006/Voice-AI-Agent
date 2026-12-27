@@ -35,3 +35,11 @@ Without Docker: install PostgreSQL 16 and MongoDB 7 locally, create the `repair`
 python -c "from app.config import get_settings; print(get_settings().llm_provider)"
 python -m app.cli --help
 ```
+
+## Traces
+
+Only mock data is traced. Paste public LangSmith share links here after opening each trace and clicking **Share**:
+
+- **Successful run (`case-7`):** `<paste LangSmith share link>`
+- **Failed run (`case-6 --inject-fault crash`):** `<paste LangSmith share link>`
+- **Graceful LLM failure (`case-7 --inject-fault llm`):** `<paste LangSmith share link>`

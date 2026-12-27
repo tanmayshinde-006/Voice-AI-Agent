@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda
 
 from app.agents.calling import CANCEL, DNC, GIVE_UP, SLOT_LABELS, URGENT
 from app.channels.base import CustomerChannel
@@ -74,15 +75,27 @@ def _build_prompt() -> ChatPromptTemplate:
 _PROMPT = _build_prompt()
 
 
+def _injected_llm_failure(_payload: Any) -> TurnAnalysis:
+    """Runnable target used by --inject-fault llm to simulate model failure."""
+    raise RuntimeError("Injected fault: LLM unavailable")
+
+
 def analyze(
     reply: str,
     question_asked: str,
     booked_slot: str | None,
     history: list[Turn],
+    *,
+    inject_fault: str | None = None,
 ) -> TurnAnalysis:
     """Analyze one customer reply into TurnAnalysis, retrying once before raising LLMUnavailable."""
     history_text = "\n".join(f"{t.speaker}: {t.text}" for t in history[-6:]) or "(none)"
-    chain = _PROMPT | structured(TurnAnalysis)
+    target = (
+        RunnableLambda(_injected_llm_failure)
+        if inject_fault == "llm"
+        else structured(TurnAnalysis)
+    )
+    chain = _PROMPT | target
     payload = {
         "reply": reply,
         "question_asked": question_asked,
@@ -183,6 +196,7 @@ def _read_and_analyze(
     result: DetailResult,
     channel: CustomerChannel,
     say: Any,
+    inject_fault: str | None = None,
 ) -> tuple[str | None, TurnAnalysis | None, bool]:
     """Listen once, screen safety, and run analyze(); returns (raw, analysis, ended)."""
     raw = channel.listen()
@@ -194,7 +208,10 @@ def _read_and_analyze(
         _handle_stop(flag, None, raw, result, say)
         return raw, None, True
     try:
-        analysis = analyze(raw, question, booked_slot, result.transcript)
+        if inject_fault is not None:
+            analysis = analyze(raw, question, booked_slot, result.transcript, inject_fault=inject_fault)
+        else:
+            analysis = analyze(raw, question, booked_slot, result.transcript)
     except LLMUnavailable:
         result.llm_failed = True
         say(GIVE_UP)
@@ -208,6 +225,8 @@ def run_detail(
     visit: dict[str, Any],
     call: CallResult,
     channel: CustomerChannel,
+    *,
+    inject_fault: str | None = None,
 ) -> DetailResult:
     """Collect appliance problem, landmark, and slot over at most MAX_DETAIL_TURNS turns."""
     visit_id: str = visit["id"]
@@ -236,7 +255,7 @@ def run_detail(
             break
         question = prompts[field]
         say(question)
-        raw, analysis, ended = _read_and_analyze(question, booked_slot, result, channel, say)
+        raw, analysis, ended = _read_and_analyze(question, booked_slot, result, channel, say, inject_fault)
         turns += 1
         if ended:
             return result
@@ -252,7 +271,7 @@ def run_detail(
             say(NOT_HOME)
             if turns >= MAX_DETAIL_TURNS:
                 return result
-            f_raw, f_analysis, f_ended = _read_and_analyze(NOT_HOME, booked_slot, result, channel, say)
+            f_raw, f_analysis, f_ended = _read_and_analyze(NOT_HOME, booked_slot, result, channel, say, inject_fault)
             turns += 1
             if f_ended:
                 return result
@@ -283,7 +302,7 @@ def run_detail(
             clarified_vague = True
             clarify_q = _clarify_message(result.suggested_slot)
             say(clarify_q)
-            f_raw, f_analysis, f_ended = _read_and_analyze(clarify_q, booked_slot, result, channel, say)
+            f_raw, f_analysis, f_ended = _read_and_analyze(clarify_q, booked_slot, result, channel, say, inject_fault)
             turns += 1
             if f_ended:
                 return result
@@ -305,7 +324,7 @@ def run_detail(
                 if turns >= MAX_DETAIL_TURNS:
                     result.slot_unavailable = True
                     return result
-                f_raw, f_analysis, f_ended = _read_and_analyze(full_q, booked_slot, result, channel, say)
+                f_raw, f_analysis, f_ended = _read_and_analyze(full_q, booked_slot, result, channel, say, inject_fault)
                 turns += 1
                 if f_ended:
                     return result

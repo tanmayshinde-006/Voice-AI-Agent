@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from langsmith import traceable
+
 from app.agents.calling import SLOT_LABELS
 from app.models import CallResult, CaseDecision, DetailResult, HumanTask
 
@@ -12,6 +14,7 @@ def _slot_label(slot: str | None) -> str:
     return SLOT_LABELS.get(slot, slot)
 
 
+@traceable(name="triage.decide")
 def decide(
     visit: dict[str, Any],
     call: CallResult,

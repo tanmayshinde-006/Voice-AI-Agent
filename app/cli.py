@@ -6,11 +6,13 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from langchain_core.tracers.langchain import wait_for_all_tracers
 from langgraph.types import Command
 
 from app.agents import handoff
 from app.channels.console import ConsoleChannel
 from app.channels.scripted import ScriptedChannel
+from app.config import get_settings
 from app.db.mongo import TRANSCRIPTS, get_db
 from app.db.postgres import connect, init_db
 from app.db.seed import seed
@@ -65,16 +67,31 @@ def _prompt_resume(payload: dict[str, Any], auto_approve: bool) -> dict[str, Any
     return {"resolutions": {tid.strip(): res_note for tid in raw.split(",") if tid.strip()}}
 
 
-def _run_graph(run_id: str, state: RunState, context: RunContext) -> dict[str, Any]:
-    """Invoke the compiled graph and loop through any human handoff interrupts."""
+def _run_graph(
+    run_id: str,
+    state: RunState,
+    context: RunContext,
+    run_name: str,
+) -> dict[str, Any]:
+    """Invoke the compiled graph with LangSmith metadata and loop through interrupts."""
+    get_settings()
     graph = build_graph()
-    config = {"configurable": {"thread_id": run_id}, "recursion_limit": 300}
-    result: dict[str, Any] = graph.invoke(state, config=config, context=context)
-    while result.get("__interrupt__"):
-        payload = result["__interrupt__"][0].value
-        resume = _prompt_resume(payload, context.auto_approve)
-        result = graph.invoke(Command(resume=resume), config=config, context=context)
-    return result
+    config = {
+        "configurable": {"thread_id": run_id},
+        "recursion_limit": 300,
+        "run_name": run_name,
+        "tags": ["assignment"],
+        "metadata": {"run_id": run_id, "case": run_name},
+    }
+    try:
+        result: dict[str, Any] = graph.invoke(state, config=config, context=context)
+        while result.get("__interrupt__"):
+            payload = result["__interrupt__"][0].value
+            resume = _prompt_resume(payload, context.auto_approve)
+            result = graph.invoke(Command(resume=resume), config=config, context=context)
+        return result
+    finally:
+        wait_for_all_tracers()
 
 
 def _initial_state(
@@ -108,7 +125,13 @@ def _print_case_summary(run_id: str) -> None:
     _print_table(handoff.load_open_tasks(run_id))
 
 
-def _run_scenario(filename: str, run_id: str, auto_approve: bool) -> None:
+def _run_scenario(
+    filename: str,
+    run_id: str,
+    run_name: str,
+    auto_approve: bool,
+    inject_fault: str | None = None,
+) -> None:
     """Seed fresh data, run a scripted scenario JSON through the graph, and summarize."""
     seed()
     path = SCENARIOS_DIR / filename
@@ -119,8 +142,12 @@ def _run_scenario(filename: str, run_id: str, auto_approve: bool) -> None:
         fill_waitlist=bool(data.get("fill_waitlist", False)),
         waitlist_allowed=data.get("waitlist_allowed"),
     )
-    context = RunContext(channel=ScriptedChannel(path), auto_approve=auto_approve)
-    _run_graph(run_id, state, context)
+    context = RunContext(
+        channel=ScriptedChannel(path),
+        auto_approve=auto_approve,
+        inject_fault=inject_fault,
+    )
+    _run_graph(run_id, state, context, run_name=run_name)
     _print_case_summary(run_id)
 
 
@@ -134,9 +161,11 @@ def build_parser() -> argparse.ArgumentParser:
     run_case = subparsers.add_parser("run-case", help="Run a single test case.")
     run_case.add_argument("case", type=int, metavar="N", help="Case number to run.")
     run_case.add_argument("--auto-approve", action="store_true", help="Auto-ack interrupts.")
+    run_case.add_argument("--inject-fault", choices=["crash", "llm"], default=None, help="Inject a controlled fault.")
 
     run_day = subparsers.add_parser("run-day", help="Run the full-day simulation.")
     run_day.add_argument("--auto-approve", action="store_true", help="Auto-ack interrupts.")
+    run_day.add_argument("--inject-fault", choices=["crash", "llm"], default=None, help="Inject a controlled fault.")
 
     subparsers.add_parser("schedule", help="Show the current schedule.")
     subparsers.add_parser("human-queue", help="List open human review tasks.")
@@ -161,13 +190,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     elif args.command == "human-queue":
         _print_table(handoff.load_open_tasks())
     elif args.command == "run-case":
-        _run_scenario(f"case{args.case}.json", f"case{args.case}", args.auto_approve)
+        _run_scenario(
+            f"case{args.case}.json",
+            f"case{args.case}",
+            f"case-{args.case}",
+            args.auto_approve,
+            inject_fault=args.inject_fault,
+        )
     elif args.command == "run-day":
-        _run_scenario("day.json", "day", args.auto_approve)
+        _run_scenario(
+            "day.json",
+            "day",
+            "run-day",
+            args.auto_approve,
+            inject_fault=args.inject_fault,
+        )
     elif args.command == "chat":
         run_id = f"chat-{args.visit}"
         state = _initial_state(run_id, [args.visit])
-        _run_graph(run_id, state, RunContext(channel=ConsoleChannel(), auto_approve=False))
+        _run_graph(
+            run_id,
+            state,
+            RunContext(channel=ConsoleChannel(), auto_approve=False),
+            run_name=run_id,
+        )
         _print_case_summary(run_id)
     else:
         print("not implemented")

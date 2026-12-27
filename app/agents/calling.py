@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from langsmith import traceable
+
 from app.channels.base import CustomerChannel
 from app.models import CallResult, MAX_CALL_ATTEMPTS, MAX_KEY_TRIES, Turn
 from app.services import records, safety
@@ -49,6 +51,7 @@ def _build_greeting(visit: dict[str, Any]) -> str:
     )
 
 
+@traceable(name="calling.run_call")
 def run_call(
     visit: dict[str, Any],
     channel: CustomerChannel,

@@ -7,6 +7,7 @@ from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_huggingface import HuggingFaceEmbeddings
+from langsmith import traceable
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
@@ -102,6 +103,7 @@ def _normalize_sources(raw_sources: list[str], docs: list[Document]) -> list[str
     return normalized
 
 
+@traceable(name="rag.answer")
 def answer(question: str) -> RagAnswer:
     """Answer a customer question strictly from retrieved FAQ/price list context."""
     try:

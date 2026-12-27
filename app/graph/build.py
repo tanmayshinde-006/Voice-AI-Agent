@@ -47,12 +47,19 @@ def detail_agent(state: RunState, runtime: Runtime[RunContext]) -> dict[str, Any
     assert state["current"] is not None and state["call"] is not None
     visit = handoff.load_visit(state["current"])
     call = CallResult.model_validate(state["call"])
-    detail_res = detail.run_detail(visit, call, runtime.context.channel)
+    detail_res = detail.run_detail(
+        visit,
+        call,
+        runtime.context.channel,
+        inject_fault=runtime.context.inject_fault,
+    )
     return {"detail": detail_res.model_dump()}
 
 
 def record_case(state: RunState, runtime: Runtime[RunContext]) -> dict[str, Any]:
     """Decide, apply booking/status changes, and persist transcript and extraction."""
+    if runtime.context.inject_fault == "crash":
+        raise RuntimeError("Injected fault: database unavailable while saving")
     assert state["current"] is not None and state["call"] is not None
     visit_id = state["current"]
     visit = handoff.load_visit(visit_id)
