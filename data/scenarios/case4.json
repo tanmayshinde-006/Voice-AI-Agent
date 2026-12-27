@@ -1,0 +1,26 @@
+{
+ "name": "Vague time",
+ "visits": [
+  "V005"
+ ],
+ "fill_waitlist": false,
+ "waitlist_allowed": null,
+ "scripts": {
+  "V005": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "Fridge is not cooling",
+    "Opposite City Bank",
+    "Come sometime after lunch, maybe",
+    "Not sure, whenever"
+   ]
+  }
+ }
+}

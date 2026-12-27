@@ -1,0 +1,26 @@
+{
+ "name": "Asks for a full slot",
+ "visits": [
+  "V007"
+ ],
+ "fill_waitlist": false,
+ "waitlist_allowed": null,
+ "scripts": {
+  "V007": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "3"
+   ],
+   "replies": [
+    "Washing machine is not spinning",
+    "Behind the petrol pump",
+    "11 to 1 please",
+    "Okay, 4 to 6 is fine"
+   ]
+  }
+ }
+}

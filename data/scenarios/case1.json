@@ -1,0 +1,23 @@
+{
+ "name": "Presses 7",
+ "visits": [
+  "V001"
+ ],
+ "fill_waitlist": false,
+ "waitlist_allowed": null,
+ "scripts": {
+  "V001": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "7",
+    "7",
+    "7"
+   ],
+   "replies": []
+  }
+ }
+}

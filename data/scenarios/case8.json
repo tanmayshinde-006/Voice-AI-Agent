@@ -1,0 +1,21 @@
+{
+ "name": "Do not call me again",
+ "visits": [
+  "V008"
+ ],
+ "fill_waitlist": false,
+ "waitlist_allowed": null,
+ "scripts": {
+  "V008": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "Do not call me again"
+   ],
+   "replies": []
+  }
+ }
+}

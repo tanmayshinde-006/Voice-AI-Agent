@@ -1,0 +1,247 @@
+{
+ "technicians": [
+  {
+   "id": "T1",
+   "name": "Ravi"
+  },
+  {
+   "id": "T2",
+   "name": "Suresh"
+  },
+  {
+   "id": "T3",
+   "name": "Anil"
+  }
+ ],
+ "customers": [
+  {
+   "id": "C001",
+   "name": "Asha Verma",
+   "phone": "+91-00000-00001",
+   "language": "en"
+  },
+  {
+   "id": "C002",
+   "name": "Rohit Patil",
+   "phone": "+91-00000-00002",
+   "language": "en"
+  },
+  {
+   "id": "C003",
+   "name": "Meena Joshi",
+   "phone": "+91-00000-00003",
+   "language": "hi"
+  },
+  {
+   "id": "C004",
+   "name": "Imran Shaikh",
+   "phone": "+91-00000-00004",
+   "language": "en"
+  },
+  {
+   "id": "C005",
+   "name": "Sunita Rao",
+   "phone": "+91-00000-00005",
+   "language": "en"
+  },
+  {
+   "id": "C006",
+   "name": "Vikram Kulkarni",
+   "phone": "+91-00000-00006",
+   "language": "en"
+  },
+  {
+   "id": "C007",
+   "name": "Neha Gupta",
+   "phone": "+91-00000-00007",
+   "language": "en"
+  },
+  {
+   "id": "C008",
+   "name": "Joseph Dsouza",
+   "phone": "+91-00000-00008",
+   "language": "en"
+  },
+  {
+   "id": "C009",
+   "name": "Pooja Nair",
+   "phone": "+91-00000-00009",
+   "language": "hinglish"
+  },
+  {
+   "id": "C010",
+   "name": "Amit Deshmukh",
+   "phone": "+91-00000-00010",
+   "language": "hi"
+  },
+  {
+   "id": "C011",
+   "name": "Kavita Singh",
+   "phone": "+91-00000-00011",
+   "language": "en"
+  },
+  {
+   "id": "C012",
+   "name": "Sanjay More",
+   "phone": "+91-00000-00012",
+   "language": "hi"
+  },
+  {
+   "id": "C013",
+   "name": "Farida Khan",
+   "phone": "+91-00000-00013",
+   "language": "en"
+  },
+  {
+   "id": "C014",
+   "name": "Deepak Iyer",
+   "phone": "+91-00000-00014",
+   "language": "en"
+  }
+ ],
+ "visits": [
+  {
+   "id": "V001",
+   "customer_id": "C001",
+   "appliance": "washing machine",
+   "status": "scheduled",
+   "slot": "S1",
+   "technician_id": "T1"
+  },
+  {
+   "id": "V002",
+   "customer_id": "C002",
+   "appliance": "refrigerator",
+   "status": "scheduled",
+   "slot": "S1",
+   "technician_id": "T2"
+  },
+  {
+   "id": "V003",
+   "customer_id": "C003",
+   "appliance": "geyser",
+   "status": "scheduled",
+   "slot": "S1",
+   "technician_id": "T3"
+  },
+  {
+   "id": "V004",
+   "customer_id": "C004",
+   "appliance": "washing machine",
+   "status": "scheduled",
+   "slot": "S2",
+   "technician_id": "T1"
+  },
+  {
+   "id": "V005",
+   "customer_id": "C005",
+   "appliance": "refrigerator",
+   "status": "scheduled",
+   "slot": "S2",
+   "technician_id": "T2"
+  },
+  {
+   "id": "V006",
+   "customer_id": "C006",
+   "appliance": "AC",
+   "status": "scheduled",
+   "slot": "S2",
+   "technician_id": "T3"
+  },
+  {
+   "id": "V007",
+   "customer_id": "C007",
+   "appliance": "washing machine",
+   "status": "scheduled",
+   "slot": "S3",
+   "technician_id": "T1"
+  },
+  {
+   "id": "V008",
+   "customer_id": "C008",
+   "appliance": "TV",
+   "status": "scheduled",
+   "slot": "S3",
+   "technician_id": "T2"
+  },
+  {
+   "id": "V009",
+   "customer_id": "C009",
+   "appliance": "chimney",
+   "status": "scheduled",
+   "slot": "S4",
+   "technician_id": "T1"
+  },
+  {
+   "id": "V010",
+   "customer_id": "C010",
+   "appliance": "water purifier",
+   "status": "scheduled",
+   "slot": "S4",
+   "technician_id": "T3"
+  },
+  {
+   "id": "V011",
+   "customer_id": "C011",
+   "appliance": "microwave",
+   "status": "waitlisted"
+  },
+  {
+   "id": "V012",
+   "customer_id": "C012",
+   "appliance": "AC",
+   "status": "waitlisted"
+  },
+  {
+   "id": "V013",
+   "customer_id": "C013",
+   "appliance": "refrigerator",
+   "status": "waitlisted"
+  },
+  {
+   "id": "V014",
+   "customer_id": "C014",
+   "appliance": "geyser",
+   "status": "waitlisted"
+  }
+ ],
+ "waiting_list": [
+  {
+   "id": "W001",
+   "visit_id": "V011",
+   "priority": 1,
+   "acceptable_slots": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "W002",
+   "visit_id": "V012",
+   "priority": 2,
+   "acceptable_slots": [
+    "S3",
+    "S4"
+   ]
+  },
+  {
+   "id": "W003",
+   "visit_id": "V013",
+   "priority": 3,
+   "acceptable_slots": [
+    "S4"
+   ]
+  },
+  {
+   "id": "W004",
+   "visit_id": "V014",
+   "priority": 4,
+   "acceptable_slots": [
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+   ]
+  }
+ ]
+}

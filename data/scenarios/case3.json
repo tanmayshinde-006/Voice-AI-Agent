@@ -1,0 +1,41 @@
+{
+ "name": "Presses 1, then says they will not be home",
+ "visits": [
+  "V002"
+ ],
+ "fill_waitlist": true,
+ "waitlist_allowed": [
+  "V011"
+ ],
+ "scripts": {
+  "V002": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "Actually, I will not be home",
+    "I will tell you later"
+   ]
+  },
+  "V011": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "Microwave is not heating",
+    "Near the bus stand",
+    "9 to 11 is fine"
+   ]
+  }
+ }
+}

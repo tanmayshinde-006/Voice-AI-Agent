@@ -1,0 +1,26 @@
+{
+ "name": "Asks repair cost",
+ "visits": [
+  "V006"
+ ],
+ "fill_waitlist": false,
+ "waitlist_allowed": null,
+ "scripts": {
+  "V006": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "How much will the repair cost?",
+    "AC is not cooling",
+    "Near the Shiv temple",
+    "Yes, that time is fine"
+   ]
+  }
+ }
+}

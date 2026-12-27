@@ -1,0 +1,23 @@
+{
+ "name": "Burning smell",
+ "visits": [
+  "V004"
+ ],
+ "fill_waitlist": false,
+ "waitlist_allowed": null,
+ "scripts": {
+  "V004": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "There is a burning smell coming from my washing machine"
+   ]
+  }
+ }
+}

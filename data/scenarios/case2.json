@@ -1,0 +1,22 @@
+{
+ "name": "Does not answer",
+ "visits": [
+  "V003"
+ ],
+ "fill_waitlist": false,
+ "waitlist_allowed": null,
+ "scripts": {
+  "V003": {
+   "attempts": [
+    {
+     "answered": false
+    },
+    {
+     "answered": false
+    }
+   ],
+   "keys": [],
+   "replies": []
+  }
+ }
+}

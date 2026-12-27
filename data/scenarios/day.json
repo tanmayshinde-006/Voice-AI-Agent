@@ -1,0 +1,213 @@
+{
+ "name": "Full day",
+ "visits": [
+  "V001",
+  "V002",
+  "V003",
+  "V004",
+  "V005",
+  "V006",
+  "V007",
+  "V008",
+  "V009",
+  "V010"
+ ],
+ "fill_waitlist": true,
+ "waitlist_allowed": null,
+ "scripts": {
+  "V001": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "7",
+    "7",
+    "7"
+   ],
+   "replies": []
+  },
+  "V003": {
+   "attempts": [
+    {
+     "answered": false
+    },
+    {
+     "answered": false
+    }
+   ],
+   "keys": [],
+   "replies": []
+  },
+  "V002": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "Actually, I will not be home",
+    "I will tell you later"
+   ]
+  },
+  "V011": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "Microwave is not heating",
+    "Near the bus stand",
+    "9 to 11 is fine"
+   ]
+  },
+  "V005": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "Fridge is not cooling",
+    "Opposite City Bank",
+    "Come sometime after lunch, maybe",
+    "Not sure, whenever"
+   ]
+  },
+  "V007": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "3"
+   ],
+   "replies": [
+    "Washing machine is not spinning",
+    "Behind the petrol pump",
+    "11 to 1 please",
+    "Okay, 4 to 6 is fine"
+   ]
+  },
+  "V004": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "There is a burning smell coming from my washing machine"
+   ]
+  },
+  "V006": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "How much will the repair cost?",
+    "AC is not cooling",
+    "Near the Shiv temple",
+    "Yes, that time is fine"
+   ]
+  },
+  "V008": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "Do not call me again"
+   ],
+   "replies": []
+  },
+  "V009": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "Chimney suction is weak",
+    "Next to the post office",
+    "haan theek hai"
+   ]
+  },
+  "V010": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "2"
+   ],
+   "replies": []
+  },
+  "V012": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "AC se paani tapak raha hai",
+    "Ganesh mandir ke paas",
+    "haan theek hai"
+   ]
+  },
+  "V013": {
+   "attempts": [
+    {
+     "answered": true
+    }
+   ],
+   "keys": [
+    "1"
+   ],
+   "replies": [
+    "Fridge is making noise",
+    "Near D-Mart",
+    "Yes, that works"
+   ]
+  },
+  "V014": {
+   "attempts": [
+    {
+     "answered": false
+    },
+    {
+     "answered": false
+    }
+   ],
+   "keys": [],
+   "replies": []
+  }
+ }
+}
