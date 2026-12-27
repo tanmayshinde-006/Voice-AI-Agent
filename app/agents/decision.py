@@ -145,7 +145,7 @@ def build_schedule(
 ) -> list[dict[str, Any]]:
     """Build a 12-row technician x slot schedule, write markdown, and print it."""
     with connect() as conn:
-        date_row = conn.execute("SELECT MIN(visit_date) AS d FROM visits").fetchone()
+        date_row = conn.execute("SELECT MAX(visit_date) AS d FROM visits").fetchone()
         visit_date = (
             date_row["d"]
             if date_row and date_row["d"]

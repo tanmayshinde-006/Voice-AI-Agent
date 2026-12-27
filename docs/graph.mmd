@@ -1,0 +1,30 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	pick_next(pick_next)
+	calling_agent(calling_agent)
+	detail_agent(detail_agent)
+	record_case(record_case)
+	urgent_handoff(urgent_handoff)
+	decision_agent(decision_agent)
+	human_review(human_review)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> pick_next;
+	calling_agent -.-> detail_agent;
+	calling_agent -.-> record_case;
+	decision_agent -.-> human_review;
+	decision_agent -.-> pick_next;
+	detail_agent --> record_case;
+	pick_next -.-> calling_agent;
+	pick_next -.-> decision_agent;
+	record_case -.-> pick_next;
+	record_case -.-> urgent_handoff;
+	urgent_handoff --> pick_next;
+	human_review --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
