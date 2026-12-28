@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     llm_provider: Literal["groq", "ollama"] = "groq"
     groq_api_key: str = ""
-    groq_model: str = "openai/gpt-oss-120b"
+    groq_model: str = "openai/gpt-oss-20b"
     ollama_model: str = "qwen3:8b"
     embed_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     database_url: str = "postgresql://repair:repair@localhost:5432/repair"

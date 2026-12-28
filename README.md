@@ -59,7 +59,7 @@ Copy `.env.example` to `.env` and fill in `GROQ_API_KEY` (and `LANGSMITH_API_KEY
 Copy-Item .env.example .env
 ```
 
-`.env.example` sets `GROQ_MODEL=openai/gpt-oss-20b` (the verified model used to generate `docs/test-results.md` and `docs/db-demo.md`). You can switch to local Ollama by setting `LLM_PROVIDER=ollama` in `.env`.
+`.env.example` sets `GROQ_MODEL=openai/gpt-oss-20b` (matching the default in `app/config.py` and the model used to generate `docs/test-results.md` and `docs/db-demo.md`). You can switch to local Ollama by setting `LLM_PROVIDER=ollama` in `.env`. If your LangSmith account uses the AWS region instead of the default US endpoint, uncomment `LANGSMITH_ENDPOINT=https://aws.api.smith.langchain.com` in `.env`.
 
 ### 3. Start PostgreSQL and MongoDB
 
@@ -178,4 +178,3 @@ Only mock data is traced. `tests/conftest.py` disables tracing during `pytest` w
 - **In-memory checkpoints:** The graph uses `InMemorySaver()`, so paused `urgent_handoff` / `human_review` runs do not survive a process restart (production would use `PostgresSaver`).
 - **Controlled fault in the failed trace:** The failed LangSmith trace above was triggered on purpose via `--inject-fault crash`, which raises `RuntimeError` inside `record_case` before any DB write.
 - **Mock data only:** All customers, phones (`+91-00000-xxxxx`), technicians, FAQ, and prices are mock data.
-- **Config default vs. `.env.example`:** `app/config.py` falls back to `openai/gpt-oss-120b` if `GROQ_MODEL` is unset, while `.env.example` sets `openai/gpt-oss-20b` (used for the exported results to stay within free-tier daily quota).
